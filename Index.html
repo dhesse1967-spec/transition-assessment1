@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Soldier Transition Risk Assessment</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; }
+    h1, h2, h3 { color: #123456; }
+    .question { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; }
+    .options { margin-left: 15px; }
+    .result { margin-top: 30px; padding: 15px; border-radius: 6px; }
+    .low { background-color: #e0f7e9; }
+    .moderate { background-color: #fff8e1; }
+    .high { background-color: #ffebee; }
+    button { padding: 10px 20px; font-size: 16px; margin-top: 10px; margin-right: 10px; }
+    input[type="text"], input[type="date"] { width: 300px; padding: 6px; margin-top: 4px; margin-bottom: 8px; }
+    hr { margin: 20px 0; }
+    pre { white-space: pre-wrap; font-family: inherit; }
+  </style>
+
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <h1>Soldier Transition Risk Assessment</h1>
+  <p>
+    This assessment helps identify Soldiers who may require additional support during transition from the Army.
+    It is for internal support and planning purposes only and does not replace professional guidance.
+  </p>
+
+  <form id="riskForm">
+
+    <!-- Soldier Information -->
+    <h2>Soldier Information</h2>
+
+    <label>Full Name:
+      <input type="text" name="name" required />
+    </label>
+
+    <label>Rank:
+      <input type="text" name="rankText" required />
+    </label>
+
+    <label>MOS:
+      <input type="text" name="mos" required />
+    </label>
+
+    <label>ETS Date:
+      <input type="date" name="ets" required />
+    </label>
+
+    <hr>
+
+    <!-- Rank (Scored) -->
+    <div class="question">
+      <h2>1. Rank Category</h2>
+      <div class="options">
+        <label><input type="radio" name="rank" value="3" required /> E1–E4</label>
+        <label><input type="radio" name="rank" value="2" /> E5–E6</label>
+        <label><input type="radio" name="rank" value="1" /> E7–E9 / Warrant / Officer</label>
+      </div>
+    </div>
+
+    <!-- Awards -->
+    <div class="question">
+      <h2>2. Awards</h2>
+      <div class="options">
+        <label><input type="radio" name="awards" value="3" required /> Only basic service ribbons</label>
+        <label><input type="radio" name="awards" value="2" /> Some achievement/commendation medals</label>
+        <label><input type="radio" name="awards" value="1" /> Multiple performance or higher-level awards</label>
+      </div>
+    </div>
+
+    <!-- Assignments -->
+    <div class="question">
+      <h2>3. Assignment History</h2>
+      <div class="options">
+        <label><input type="radio" name="assignments" value="3" required /> Frequent PCS moves or high-tempo units</label>
+        <label><input type="radio" name="assignments" value="2" /> Mix of high-tempo and stable assignments</label>
+        <label><input type="radio" name="assignments" value="1" /> Mostly long-term stable assignments</label>
+      </div>
+    </div>
+
+    <!-- Marital Status -->
+    <div class="question">
+      <h2>4. Marital Status</h2>
+      <div class="options">
+        <label><input type="radio" name="marital" value="3" required /> Divorced / separated</label>
+        <label><input type="radio" name="marital" value="2" /> Single</label>
+        <label><input type="radio" name="marital" value="1" /> Married / stable relationship</label>
+      </div>
+    </div>
+
+    <!-- Children -->
+    <div class="question">
+      <h2>5. Children / Dependents</h2>
+      <div class="options">
+        <label><input type="radio" name="children" value="3" required /> Single parent or 3+ dependents</label>
+        <label><input type="radio" name="children" value="2" /> 1–2 dependents</label>
+        <label><input type="radio" name="children" value="1" /> No dependents</label>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="question">
+      <h2>6. Education Level</h2>
+      <div class="options">
+        <label><input type="radio" name="education" value="3" required /> High school / GED only</label>
+        <label><input type="radio" name="education" value="2" /> Some college or military schooling</label>
+        <label><input type="radio" name="education" value="1" /> Degree or trade certification</label>
+      </div>
+    </div>
+
+    <!-- Additional Readiness Factors -->
+    <h2>Additional Transition Readiness Factors</h2>
+
+    <!-- Separation Type -->
+    <div class="question">
+      <h3>7. Type of Separation</h3>
+      <div class="options">
+        <label><input type="radio" name="sep" value="3" required /> Chapter / involuntary separation</label>
+        <label><input type="radio" name="sep" value="2" /> Medical separation</label>
+        <label><input type="radio" name="sep" value="1" /> ETS / Retirement</label>
+      </div>
+    </div>
+
+    <!-- Post-Service Plan -->
+    <div class="question">
+      <h3>8. Post-Service Plan</h3>
+      <div class="options">
+        <label><input type="radio" name="plan" value="3" required /> No plan / unsure</label>
+        <label><input type="radio" name="plan" value="2" /> Exploring options</label>
+        <label><input type="radio" name="plan" value="1" /> Job offer, school acceptance, or clear plan</label>
+      </div>
+    </div>
+
+    <!-- Self-Rated Readiness -->
+    <div class="question">
+      <h3>9. Self-Rated Transition Readiness</h3>
+      <div class="options">
+        <label><input type="radio" name="readiness" value="3" required /> Not prepared</label>
+        <label><input type="radio" name="readiness" value="2" /> Somewhat prepared</label>
+        <label><input type="radio" name="readiness" value="1" /> Well prepared</label>
+      </div>
+    </div>
+
+    <!-- ETS Timeline -->
+    <div class="question">
+      <h3>10. Time Until ETS</h3>
+      <div class="options">
+        <label><input type="radio" name="timeline" value="3" required /> Less than 90 days</label>
+        <label><input type="radio" name="timeline" value="2" /> 90–180 days</label>
+        <label><input type="radio" name="timeline" value="1" /> More than 180 days</label>
+      </div>
+    </div>
+
+    <!-- Health Care Readiness -->
+    <div class="question">
+      <h3>11. Health Care Transition Readiness</h3>
+      <div class="options">
+        <label><input type="radio" name="health" value="3" required /> No VA enrollment / no plan</label>
+        <label><input type="radio" name="health" value="2" /> Started VA process</label>
+        <label><input type="radio" name="health" value="1" /> Fully enrolled or established care</label>
+      </div>
+    </div>
+
+    <button type="submit">Calculate Risk</button>
+  </form>
+
+  <button id="exportPDF" style="display:none;">Export as PDF</button>
+
+  <div id="result" class="result" style="display:none;"></div>
+
+  <script>
+    // Expanded MOS → civilian job mapping
+    const mosJobs = {
+      // Combat Arms
+      "11B": ["Security Officer", "Police Officer", "Corrections Officer", "Private Security", "Logistics Technician"],
+      "11C": ["Security Specialist", "Fire Support Technician", "Emergency Services Dispatcher"],
+      "19D": ["Surveillance Operator", "Security Contractor", "Reconnaissance Technician"],
+      "19K": ["Heavy Equipment Operator", "Armored Vehicle Mechanic", "Fleet Technician"],
+
+      // Aviation
+      "15T": ["Aircraft Mechanic", "Aviation Maintenance Technician", "Hangar Support Technician"],
+      "15U": ["Helicopter Repair Technician", "Aviation Quality Control Assistant"],
+      "15P": ["Flight Operations Specialist", "Airfield Operations Coordinator"],
+
+      // Medical
+      "68W": ["EMT", "Paramedic", "Medical Assistant", "Hospital Technician"],
+      "68C": ["Licensed Practical Nurse (LPN)", "Clinical Technician"],
+      "68J": ["Medical Logistics Specialist", "Supply Chain Technician"],
+
+      // Logistics & Transportation
+      "88M": ["Commercial Driver", "Logistics Coordinator", "Fleet Manager"],
+      "92Y": ["Supply Chain Technician", "Warehouse Supervisor", "Inventory Control Specialist"],
+      "92A": ["Automated Logistics Specialist", "Inventory Analyst", "Warehouse Operations Lead"],
+
+      // Maintenance
+      "91B": ["Automotive Technician", "Diesel Mechanic", "Fleet Maintenance Technician"],
+      "91C": ["HVAC Technician", "Boiler Operator"],
+      "91D": ["Power Generation Technician", "Electrical Technician"],
+
+      // Signal & Cyber
+      "25B": ["IT Support Specialist", "Network Technician", "Help Desk Analyst", "Cybersecurity Analyst (with additional training)"],
+      "25U": ["Communications Technician", "Radio Systems Installer"],
+      "17C": ["Cybersecurity Analyst", "SOC Analyst", "Penetration Tester"],
+
+      // Admin & HR
+      "42A": ["HR Specialist", "Administrative Assistant", "Recruiter", "Payroll Clerk"],
+      "42R": ["Public Affairs Specialist", "Communications Coordinator"],
+
+      // Engineers
+      "12B": ["Construction Laborer", "Demolition Technician", "Heavy Equipment Operator"],
+      "12N": ["Horizontal Construction Engineer", "Equipment Operator"],
+      "12W": ["Carpenter", "Construction Technician"],
+
+      // Default fallback
+      "DEFAULT": [
+        "General labor roles",
+        "Customer service or call center roles",
+        "Entry-level technician or trades roles",
+        "Security, warehouse, or logistics positions"
+      ]
+    };
+
+    function getMOSJobs(mos) {
+      mos = (mos || "").toUpperCase().trim();
+      return mosJobs[mos] || mosJobs["DEFAULT"];
+    }
+
+    // SkillBridge program suggestions by MOS category
+    const skillbridgePrograms = {
+      "COMBAT_ARMS": [
+        "Troops Into Transportation (CDL Training)",
+        "Allied Universal Security Apprenticeship",
+        "Amazon Operations & Leadership Fellowship",
+        "Coca-Cola Logistics & Warehouse Fellowship"
+      ],
+      "AVIATION": [
+        "Boeing Military Pathways",
+        "Lockheed Martin Maintenance Fellowship",
+        "AAR Aircraft Maintenance Program",
+        "Delta Airlines Aviation Maintenance Pathway"
+      ],
+      "MEDICAL": [
+        "HCA Healthcare Fellowship",
+        "Mayo Clinic Military Transition Program",
+        "EMS/Paramedic Certification Bridge Programs"
+      ],
+      "LOGISTICS": [
+        "Amazon Military Pathways",
+        "UPS Operations Fellowship",
+        "Ryder Logistics Leadership Program",
+        "Home Depot Supply Chain Fellowship"
+      ],
+      "MAINTENANCE": [
+        "Caterpillar Technician Apprenticeship",
+        "Cummins Diesel Technician Program",
+        "Tesla START Technician Program"
+      ],
+      "IT_SIGNAL": [
+        "Microsoft Software & Systems Academy (MSSA)",
+        "Cisco Networking Academy",
+        "CompTIA Certification Bridge",
+        "Deloitte Cyber & IT Fellowship"
+      ],
+      "ADMIN_HR": [
+        "USAA Corporate Fellowship",
+        "Hiring Our Heroes HR Fellowship",
+        "Amazon HR & Operations Pathway"
+      ],
+      "ENGINEERS": [
+        "Bechtel Construction Fellowship",
+        "Kiewit Engineering & Construction Program",
+        "Turner Construction Military Pathway"
+      ],
+      "DEFAULT": [
+        "Hiring Our Heroes Corporate Fellowship",
+        "Onward to Opportunity (O2O)",
+        "Local apprenticeship programs",
+        "Amazon Military Pathways"
+      ]
+    };
+
+    function getSkillBridgeCategory(mos) {
+      mos = (mos || "").toUpperCase().trim();
+
+      if (["11B","11C","19D","19K"].includes(mos)) return "COMBAT_ARMS";
+      if (["15T","15U","15P"].includes(mos)) return "AVIATION";
+      if (["68W","68C","68J"].includes(mos)) return "MEDICAL";
+      if (["88M","92Y","92A"].includes(mos)) return "LOGISTICS";
+      if (["91B","91C","91D"].includes(mos)) return "MAINTENANCE";
+      if (["25B","25U","17C"].includes(mos)) return "IT_SIGNAL";
+      if (["42A","42R"].includes(mos)) return "ADMIN_HR";
+      if (["12B","12N","12W"].includes(mos)) return "ENGINEERS";
+
+      return "DEFAULT";
+    }
+
+    document.getElementById('riskForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const fields = [
+        'rank','awards','assignments','marital','children','education',
+        'sep','plan','readiness','timeline','health'
+      ];
+
+      let total = 0;
+      for (const field of fields) {
+        const selected = document.querySelector(`input[name="${field}"]:checked`);
+        if (selected) {
+          total += parseInt(selected.value, 10);
+        }
+      }
+
+      let level = '';
+      let explanation = '';
+      let cssClass = '';
+      let recommendations = '';
+
+      // Risk level thresholds
+      if (total <= 14) {
+        level = 'Low Risk';
+        explanation = 'This Soldier appears to have strong protective factors for transition.';
+        cssClass = 'low';
+        recommendations = `
+• Continue with all required TAP milestones.
+• Build or refine resume and create/update LinkedIn profile.
+• Explore SkillBridge / CSP or apprenticeship options before ETS.
+• Consider civilian certifications that align with MOS or desired career.
+• Encourage participation in job fairs and networking events.
+        `;
+      } else if (total <= 24) {
+        level = 'Moderate Risk';
+        explanation = 'This Soldier may face some challenges during transition and would benefit from targeted support.';
+        cssClass = 'moderate';
+        recommendations = `
+• Schedule financial counseling and review post-service budget.
+• Meet with VA benefits advisor to understand health care and benefits.
+• Begin intentional job search or education planning (identify at least 3 target roles or schools).
+• Strongly consider SkillBridge or internships prior to ETS.
+• Attend mock interviews, resume workshops, and networking events.
+• Ensure a concrete housing and transportation plan is in place for post-ETS.
+        `;
+      } else {
+        level = 'High Risk';
+        explanation = 'This Soldier is at elevated risk for transition challenges and should receive proactive, coordinated support.';
+        cssClass = 'high';
+        recommendations = `
+• Immediate referral to unit or installation transition counselor.
+• Schedule financial readiness and debt review as soon as possible.
+• Encourage behavioral health check-in if experiencing stress, anxiety, or other concerns.
+• Assist with VA enrollment and claims process; confirm follow-up appointments.
+• Establish weekly or bi-weekly follow-up until ETS (leader or counselor).
+• Mandatory resume and interview coaching; ensure at least 5 job or school applications are submitted.
+• Confirm safe and stable housing, transportation, and support network for post-ETS.
+        `;
+      }
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.style.display = 'block';
+      resultDiv.className = 'result ' + cssClass;
+
+      const name = document.querySelector('input[name="name"]').value;
+      const rankText = document.querySelector('input[name="rankText"]').value;
+      const mos = document.querySelector('input[name="mos"]').value;
+      const ets = document.querySelector('input[name="ets"]').value;
+
+      const jobList = getMOSJobs(mos);
+      const skillCat = getSkillBridgeCategory(mos);
+      const skillList = skillbridgePrograms[skillCat];
+
+      resultDiv.innerHTML = `
+        <h2>Assessment Results</h2>
+        <p><strong>Soldier:</strong> ${name} (${rankText})</p>
+        <p><strong>MOS:</strong> ${mos} | <strong>ETS Date:</strong> ${ets}</p>
+        <p><strong>Total Score:</strong> ${total}</p>
+        <p><strong>Risk Level:</strong> ${level}</p>
+        <p>${explanation}</p>
+
+        <h3>Recommended Actions</h3>
+        <pre>${recommendations.trim()}</pre>
+
+        <h3>Potential Civilian Job Matches for MOS ${mos}</h3>
+        <ul>
+          ${jobList.map(job => `<li>${job}</li>`).join("")}
+        </ul>
+
+        <h3>Recommended SkillBridge Programs</h3>
+        <ul>
+          ${skillList.map(p => `<li>${p}</li>`).join("")}
+        </ul>
+
+        <p><em>This assessment is for internal support and planning only and does not replace professional guidance.</em></p>
+      `;
+
+      // Show PDF export button
+      document.getElementById('exportPDF').style.display = 'inline-block';
+    });
+
+    // PDF export
+    document.getElementById('exportPDF').addEventListener('click', function () {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const name = document.querySelector('input[name="name"]').value;
+      const rankText = document.querySelector('input[name="rankText"]').value;
+      const mos = document.querySelector('input[name="mos"]').value;
+      const ets = document.querySelector('input[name="ets"]').value;
+
+      const resultText = document.getElementById('result').innerText;
+
+      let y = 10;
+      doc.setFontSize(14);
+      doc.text("Soldier Transition Risk Assessment", 10, y);
+      y += 10;
+
+      doc.setFontSize(11);
+      doc.text(`Name: ${name}`, 10, y); y += 8;
+      doc.text(`Rank: ${rankText}`, 10, y); y += 8;
+      doc.text(`MOS: ${mos}`, 10, y); y += 8;
+      doc.text(`ETS Date: ${ets}`, 10, y); y += 12;
+
+      const lines = doc.splitTextToSize(resultText, 180);
+      doc.text(lines, 10, y);
+
+      doc.save(`${name.replace(/[^a-z0-9]/gi,'_')}_Transition_Assessment.pdf`);
+    });
+  </script>
+
+</body>
+</html>
